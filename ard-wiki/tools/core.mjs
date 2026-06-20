@@ -128,6 +128,8 @@ export function createCore(opts = {}) {
         id: idFromFile(c.file),
         title: c.title,
         file: bareFile(c.file),
+        // chunk.anchor is raw heading text; slugify so it round-trips into
+        // GetArdWikiPage's anchor matcher. The "(intro)" sentinel → null (no heading).
         anchor: c.anchor === "(intro)" ? null : slugify(c.anchor),
         score: Math.round(s * 100),
         snippet: c.text.replace(/\s+/g, " ").trim().slice(0, 240),
@@ -151,6 +153,8 @@ export function createCore(opts = {}) {
         score:
           5 * fieldScore(qtokens, p.title) +
           4 * fieldScore(qtokens, p.keywords) +
+          // NOTE: INDEX.json has no `tags` field today, so this term is a no-op;
+          // `|| []` keeps the spec's tags×3 weight forward-compatible if tags are added.
           3 * fieldScore(qtokens, p.tags || []) +
           3 * fieldScore(qtokens, p.answers) +
           1 * fieldScore(qtokens, p.summary),
