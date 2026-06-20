@@ -50,3 +50,15 @@ test("#2 search→get round-trip resolves the disambiguated anchor", async () =>
   assert.equal(page.note, null);
   assert.ok(page.markdown.includes("UNIQUE_SECOND_MARKER"));
 });
+
+// #3 — un-zero-padded numeric ids resolve. Fixtures are 01/02/03.
+test("#3 un-padded numeric and <n>-<slug> ids resolve", () => {
+  const { getArdWikiPage } = createCore({ root });
+  assert.equal(getArdWikiPage("1").id, "alpha");
+  assert.equal(getArdWikiPage("1-alpha").id, "alpha");
+  assert.equal(getArdWikiPage("3").id, "gamma");
+  assert.equal(getArdWikiPage("3-gamma").id, "gamma");
+  // existing zero-padded forms still work
+  assert.equal(getArdWikiPage("01").id, "alpha");
+  assert.equal(getArdWikiPage("01-alpha").id, "alpha");
+});

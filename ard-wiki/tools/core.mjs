@@ -98,6 +98,12 @@ export function createCore(opts = {}) {
         [p.id, bare, noext, num, slug].filter(Boolean).map((s) => String(s).toLowerCase())
       );
       if (cands.has(norm)) return p;
+      // #3: accept un-zero-padded numeric ids ("8" → "08", "8-federation" → "08-federation").
+      if (num) {
+        if (/^\d+$/.test(norm) && Number(norm) === Number(num)) return p;
+        const mm = norm.match(/^(\d+)-(.+)$/);
+        if (mm && Number(mm[1]) === Number(num) && mm[2] === slug) return p;
+      }
     }
     return null;
   }
