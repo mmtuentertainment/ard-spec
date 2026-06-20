@@ -1,0 +1,19 @@
+{
+  "name": "ard-wiki-tools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Agent tools over the ARD wiki: SearchArdWiki + GetArdWikiPage, exposed via MCP and CLI from one shared core.",
+  "bin": {
+    "ard-wiki": "./cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "mcp": "node mcp-server.mjs",
+    "search": "node cli.mjs search",
+    "get": "node cli.mjs get"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
