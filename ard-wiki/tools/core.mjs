@@ -32,9 +32,53 @@ function bareFile(file) {
   return file.replace(/^pages\//, "");
 }
 
+function idFromFile(file) {
+  return bareFile(file).replace(/^\d+-/, "").replace(/\.md$/, "");
+}
+
+const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+const cos = (a, b) => dot(a, b) / (Math.sqrt(dot(a, a)) * Math.sqrt(dot(b, b)) + 1e-9);
+
+function clampK(k, fallback) {
+  const n = Math.floor(Number(k));
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(1, Math.min(20, n));
+}
+
+async function ollamaEmbed(text, model, host) {
+  const r = await fetch(`${host}/api/embed`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ model, input: text }),
+  });
+  if (!r.ok) throw new Error(`Ollama ${r.status}`);
+  const j = await r.json();
+  const v = j.embeddings?.[0];
+  if (!Array.isArray(v)) throw new Error("no embedding in Ollama response");
+  return v;
+}
+
 // ---- factory ----
 export function createCore(opts = {}) {
   const root = opts.root || join(HERE, "..");
+  const ollamaHost = opts.ollamaHost || process.env.OLLAMA_HOST || "http://localhost:11434";
+  const defaultK = clampK(opts.defaultK ?? process.env.ARD_TOPK ?? 5, 5);
+  const embed = opts.embed || ((text, model) => ollamaEmbed(text, model, ollamaHost));
+
+  let _emb;
+  function getEmbeddings() {
+    if (_emb === undefined) {
+      _emb = JSON.parse(readFileSync(join(root, "search", "embeddings.json"), "utf8"));
+    }
+    return _emb;
+  }
+  function safeModel() {
+    try {
+      return getEmbeddings().model ?? null;
+    } catch {
+      return null;
+    }
+  }
 
   function getIndex() {
     // read fresh each call so lexical/resolution track live INDEX metadata
@@ -75,6 +119,79 @@ export function createCore(opts = {}) {
     return lines.slice(start.i, end).join("\n").trim();
   }
 
+  function semanticResults(emb, qv, k) {
+    return emb.chunks
+      .map((c) => ({ c, s: cos(qv, c.vector) }))
+      .sort((a, b) => b.s - a.s)
+      .slice(0, k)
+      .map(({ c, s }) => ({
+        id: idFromFile(c.file),
+        title: c.title,
+        file: bareFile(c.file),
+        anchor: c.anchor === "(intro)" ? null : slugify(c.anchor),
+        score: Math.round(s * 100),
+        snippet: c.text.replace(/\s+/g, " ").trim().slice(0, 240),
+      }));
+  }
+
+  function fieldScore(qtokens, value) {
+    const text = Array.isArray(value) ? value.join(" ") : value || "";
+    const fset = new Set(tokenize(text));
+    let hits = 0;
+    for (const t of qtokens) if (fset.has(t)) hits++;
+    return hits;
+  }
+
+  function lexicalResults(index, query, k) {
+    const qtokens = [...new Set(tokenize(query))];
+    if (qtokens.length === 0) return [];
+    const scored = index.pages
+      .map((p) => ({
+        p,
+        score:
+          5 * fieldScore(qtokens, p.title) +
+          4 * fieldScore(qtokens, p.keywords) +
+          3 * fieldScore(qtokens, p.tags || []) +
+          3 * fieldScore(qtokens, p.answers) +
+          1 * fieldScore(qtokens, p.summary),
+      }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, k);
+    const top = scored[0]?.score || 1;
+    return scored.map(({ p, score }) => ({
+      id: p.id,
+      title: p.title,
+      file: bareFile(p.file),
+      anchor: null,
+      score: Math.round((score / top) * 100),
+      snippet: p.summary,
+    }));
+  }
+
+  async function searchArdWiki(query, options = {}) {
+    const k = clampK(options.k ?? defaultK, defaultK);
+    const text = String(query ?? "").trim();
+    if (text !== "") {
+      try {
+        const emb = getEmbeddings();
+        const qv = await embed(text, emb.model);
+        return { engine: "semantic", degraded: false, model: emb.model, results: semanticResults(emb, qv, k) };
+      } catch {
+        // fall through to lexical fallback
+      }
+    }
+    const degraded = text !== "";
+    let index;
+    try {
+      index = getIndex();
+    } catch (e) {
+      return { engine: "lexical", degraded: true, model: null, error: `index unavailable: ${e.message}`, results: [] };
+    }
+    const results = text === "" ? [] : lexicalResults(index, text, k);
+    return { engine: "lexical", degraded, model: safeModel(), results };
+  }
+
   function getArdWikiPage(id, options = {}) {
     const anchor = options.anchor;
     let index;
@@ -98,9 +215,10 @@ export function createCore(opts = {}) {
     return { ...base, anchor, markdown: section, source, note: null };
   }
 
-  return { getArdWikiPage };
+  return { searchArdWiki, getArdWikiPage };
 }
 
 // ---- default instance bindings ----
 const _default = createCore();
+export const searchArdWiki = (q, o) => _default.searchArdWiki(q, o);
 export const getArdWikiPage = (id, o) => _default.getArdWikiPage(id, o);
