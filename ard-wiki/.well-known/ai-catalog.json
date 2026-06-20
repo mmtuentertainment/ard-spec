@@ -1,0 +1,248 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "ARD Knowledge-Base Wiki",
+    "identifier": "did:web:agenticresourcediscovery.example",
+    "documentationUrl": "../README.md",
+    "_note": "This is a self-describing DOGFOOD manifest: an ARD ai-catalog.json that publishes the ARD wiki itself as an ARD-discoverable resource. Each entry below maps to one wiki page (type text/markdown, referenced by relative url). The final entry is an illustrative example showing how a REAL agentic resource (an MCP server) would be cataloged, so this file doubles as a worked ai-catalog.json example. It conforms to the ARD v0.9 data model: top-level specVersion '1.0', a host object, and an entries array of Catalog Entry Objects using strict value-or-reference (exactly one of url XOR data) with domain-anchored urn:ai identifiers. NOTE: text/markdown is used pragmatically for the doc pages and is NOT one of the four canonical ARD IANA media types (a2a-agent-card+json, mcp-server+json, ai-catalog+json, ai-registry+json) - see the mcp-server entry for a canonical type."
+  },
+  "entries": [
+    {
+      "identifier": "urn:ai:agenticresourcediscovery:ard-wiki:overview",
+      "displayName": "Overview & Status",
+      "type": "text/markdown",
+      "url": "../pages/01-overview.md",
+      "description": "Landing page: definition of ARD, its v0.9 Draft status, authors, backing organizations, the Linux Foundation AI Catalog Working Group relationship, and the elevator pitch.",
+      "tags": ["overview", "status", "v0.9", "authors", "elevator-pitch"],
+      "representativeQueries": [
+        "What is the Agentic Resource Discovery specification?",
+        "Is ARD a normative standard yet?",
+        "Who authored ARD and which organizations back it?"
+      ]
+    },
+    {
+      "identifier": "urn:ai:agenticresourcediscovery:ard-wiki:problem-and-mental-model",
+      "displayName": "The Problem & Mental Model",
+      "type": "text/markdown",
+      "url": "../pages/02-problem-and-mental-model.md",
+      "description": "Why ARD exists: the install/hardcode problem, 'the bottleneck is discovery not invocation', the context-window wall, search-first discovery, and the search-engine/robots.txt/DNS analogies.",
+      "tags": ["mental-model", "search-first", "context-window", "analogies"],
+      "representativeQueries": [
+        "Why does ARD exist and what problem does it solve?",
+        "Why is discovery, not invocation, the bottleneck for AI agents?",
+        "What does search-first discovery mean?"
+      ]
+    },
+    {
+      "identifier": "urn:ai:agenticresourcediscovery:ard-wiki:design-principles",
+      "displayName": "Core Design Principles",
+      "type": "text/markdown",
+      "url": "../pages/03-design-principles.md",
+      "description": "The six core design principles of ARD and the IANA media-type registration caveat on the type field.",
+      "tags": ["design-principles", "value-or-reference", "federation", "iana"],
+      "representativeQueries": [
+        "What are the six core design principles of ARD?",
+        "Why must a catalog entry contain exactly one of url or data?",
+        "Are the ARD media types registered with IANA yet?"
+      ]
+    },
+    {
+      "identifier": "urn:ai:agenticresourcediscovery:ard-wiki:data-model",
+      "displayName": "Data Model",
+      "type": "text/markdown",
+      "url": "../pages/04-data-model.md",
+      "description": "The ai-catalog.json manifest root (specVersion, host, entries), the Catalog Entry Object, the urn:ai identifier format and rationale, strict value-or-reference, the four IANA media types, and the Host Info Object.",
+      "tags": ["data-model", "ai-catalog.json", "urn", "schema"],
+      "representativeQueries": [
+        "What fields are at the root of an ai-catalog.json manifest?",
+        "What is the urn:ai:<publisher>:<namespace>:<agent-name> identifier format?",
+        "Which four IANA media types does the type field use?"
+      ]
+    },
+    {
+      "identifier": "urn:ai:agenticresourcediscovery:ard-wiki:identity-and-trust",
+      "displayName": "Identity & Trust",
+      "type": "text/markdown",
+      "url": "../pages/05-identity-and-trust.md",
+      "description": "The Trust Manifest, Attestation, and Provenance Link objects; SPIFFE/DID/HTTPS identities and detached JWS signatures; and the rule that the search score is relevance only, not a trust/compliance/safety rating.",
+      "tags": ["trust", "identity", "spiffe", "did", "jws", "score-is-not-trust"],
+      "representativeQueries": [
+        "What fields does the ARD Trust Manifest contain?",
+        "What does the detached JWS signature sign?",
+        "Why must the search score not be read as a trust or safety rating?"
+      ]
+    },
+    {
+      "identifier": "urn:ai:agenticresourcediscovery:ard-wiki:discovery",
+      "displayName": "Discovery",
+      "type": "text/markdown",
+      "url": "../pages/06-discovery.md",
+      "description": "ARD discovery mechanisms (well-known URI, robots.txt Agentmap directive, HTML link tag, DNS service binding records) and the registry ingestion pipelines, with Web Ingestion required and git/npm/OCI optional.",
+      "tags": ["discovery", "well-known", "agentmap", "dns", "ingestion"],
+      "representativeQueries": [
+        "How does a registry crawler discover an ARD catalog on a domain?",
+        "What does the robots.txt Agentmap directive do?",
+        "Which ingestion pipeline is required versus optional?"
+      ]
+    },
+    {
+      "identifier": "urn:ai:agenticresourcediscovery:ard-wiki:api",
+      "displayName": "The ARD API",
+      "type": "text/markdown",
+      "url": "../pages/07-api.md",
+      "description": "The ARD HTTP REST API: the shared query model, the mandatory POST /search endpoint with its 0-100 relevance score, the optional POST /explore and GET /agents endpoints, protocol wrappers, and pagination.",
+      "tags": ["api", "search", "explore", "score", "pagination", "conformance"],
+      "representativeQueries": [
+        "Which ARD API endpoints are mandatory for conformance?",
+        "What is the request and response schema for POST /search?",
+        "What does the 0-100 score mean?"
+      ]
+    },
+    {
+      "identifier": "urn:ai:agenticresourcediscovery:ard-wiki:federation",
+      "displayName": "Federation",
+      "type": "text/markdown",
+      "url": "../pages/08-federation.md",
+      "description": "The federation query parameter and its three modes (auto, referrals, none), who performs the result merge in each, and a worked referrals-mode request/response flow.",
+      "tags": ["federation", "auto", "referrals", "none", "registry-to-registry"],
+      "representativeQueries": [
+        "What are the three federation modes in ARD?",
+        "How does a client follow referrals to other registries?",
+        "Who performs the result merge in each federation mode?"
+      ]
+    },
+    {
+      "identifier": "urn:ai:agenticresourcediscovery:ard-wiki:integration-example",
+      "displayName": "Integration Example",
+      "type": "text/markdown",
+      "url": "../pages/09-integration-example.md",
+      "description": "The end-to-end worked example from spec section 9 (book a flight to Tokyo and file the travel expense report): publish, discover, search, response, federated follow-up, trust verification, and invocation.",
+      "tags": ["integration-example", "worked-example", "end-to-end"],
+      "representativeQueries": [
+        "How does an ARD client go from a user prompt to invoking two agents end to end?",
+        "How does referrals federation drive a federated follow-up query?",
+        "Where does trust verification fit in the publish-to-invoke flow?"
+      ]
+    },
+    {
+      "identifier": "urn:ai:agenticresourcediscovery:ard-wiki:appendices-and-schemas",
+      "displayName": "Appendices & Formal Schemas",
+      "type": "text/markdown",
+      "url": "../pages/10-appendices-and-schemas.md",
+      "description": "Appendix A filter expression syntax, Appendix B standard error codes, Appendix C the RFC 8141 URN format, and Appendix D the CDDL/JSON Schema/OpenAPI schemas plus the Python conformance testing tool.",
+      "tags": ["appendices", "error-codes", "cddl", "json-schema", "openapi", "conformance"],
+      "representativeQueries": [
+        "What are the standard ARD error codes and their HTTP statuses?",
+        "Which formal schemas does ARD ship?",
+        "How do I run the official conformance tool against a registry?"
+      ]
+    },
+    {
+      "identifier": "urn:ai:agenticresourcediscovery:ard-wiki:publishing-and-clients",
+      "displayName": "Publishing & Building Clients",
+      "type": "text/markdown",
+      "url": "../pages/11-publishing-and-clients.md",
+      "description": "Hands-on guide to publishing ai-catalog.json at the well-known path with correct HTTPS/CORS headers and DNS records, and to building an ARD-compliant client or registry with the canonical curl + jq search snippet.",
+      "tags": ["publishing", "clients", "cors", "curl", "registry", "conformance"],
+      "representativeQueries": [
+        "How do I publish my agents so ARD registries can discover them?",
+        "What HTTP headers does ai-catalog.json need and why is CORS crucial?",
+        "What must a registry implement to be conformant?"
+      ]
+    },
+    {
+      "identifier": "urn:ai:agenticresourcediscovery:ard-wiki:connecting-assistants",
+      "displayName": "Connecting Assistants",
+      "type": "text/markdown",
+      "url": "../pages/12-connecting-assistants.md",
+      "description": "How to wire Claude, ChatGPT, GitHub Copilot, Microsoft Copilot, and Gemini to ARD discovery services using the agentfinder Skill or a remote MCP connector, with exact endpoint URLs and config snippets.",
+      "tags": ["assistants", "mcp-connector", "agentfinder", "claude", "chatgpt", "gemini"],
+      "representativeQueries": [
+        "How do I connect Claude to ARD-discovered resources?",
+        "What MCP server URL do I use for the GitHub Agent Finder?",
+        "Are ARD agents installed automatically when an assistant finds them?"
+      ]
+    },
+    {
+      "identifier": "urn:ai:agenticresourcediscovery:ard-wiki:ecosystem-positioning",
+      "displayName": "Ecosystem Positioning",
+      "type": "text/markdown",
+      "url": "../pages/13-ecosystem-positioning.md",
+      "description": "Positions ARD as a federated overlay (not a replacement) over MCP, A2A, llms.txt, robots.txt, NANDA/AGNTCY, ANS, and NLWeb; its relationship to the parent AI Catalog standard; and R.V. Guha's lineage.",
+      "tags": ["ecosystem", "mcp", "a2a", "overlay", "ai-catalog", "guha"],
+      "representativeQueries": [
+        "How does ARD relate to MCP and A2A?",
+        "Is ARD a replacement for existing agent registries?",
+        "What is the relationship between ARD and the parent AI Catalog standard?"
+      ]
+    },
+    {
+      "identifier": "urn:ai:agenticresourcediscovery:ard-wiki:reference-implementations",
+      "displayName": "Reference Implementations & Repos",
+      "type": "text/markdown",
+      "url": "../pages/14-reference-implementations.md",
+      "description": "Every ARD reference implementation, SDK, tool, and repo; the Apache-2.0 license; the Python conformance-test CLI; the shipped Agent Finder products; how to file feedback; and the governance intent.",
+      "tags": ["reference-implementations", "repos", "apache-2.0", "conformance", "governance"],
+      "representativeQueries": [
+        "What reference implementations and SDKs exist for ARD?",
+        "Where is the ARD specification source code hosted?",
+        "Which Agent Finder services are shipped?"
+      ]
+    },
+    {
+      "identifier": "urn:ai:agenticresourcediscovery:ard-wiki:glossary",
+      "displayName": "Glossary",
+      "type": "text/markdown",
+      "url": "../pages/15-glossary.md",
+      "description": "A faithful glossary of every key ARD term with verbatim definitions and field tables drawn from the spec and its formal schemas.",
+      "tags": ["glossary", "terminology", "definitions"],
+      "representativeQueries": [
+        "What does 'agentic resource' mean in ARD?",
+        "What is the difference between an Agent Registry and an Agent Finder?",
+        "What does the search score actually mean?"
+      ]
+    },
+    {
+      "identifier": "urn:ai:agenticresourcediscovery:ard-wiki:normative-statements",
+      "displayName": "Quotable Normative Statements",
+      "type": "text/markdown",
+      "url": "../pages/16-normative-statements.md",
+      "description": "A citation-ready inventory of the exact MUST / MUST NOT / SHOULD / REQUIRED / OPTIONAL / MAY lines in the ARD v0.9 spec, each tagged with its section, plus RFC 2119 keyword caveats.",
+      "tags": ["normative", "must", "rfc-2119", "conformance", "citations"],
+      "representativeQueries": [
+        "What are the exact MUST and MUST NOT lines an expert should cite from the ARD spec?",
+        "What is the single most-cited normative line in ARD?",
+        "What MUST a conformant Agent Registry expose?"
+      ]
+    },
+    {
+      "identifier": "urn:ai:agenticresourcediscovery:ard-wiki:open-questions-and-caveats",
+      "displayName": "Open Questions & Draft Caveats",
+      "type": "text/markdown",
+      "url": "../pages/17-open-questions-and-caveats.md",
+      "description": "Everything ARD v0.9 marks as draft, informative, optional, or pending: the IANA registration uncertainty, the three split version numbers, the AWS coalition inconsistency, document bugs, gaps, and the verification corrections.",
+      "tags": ["caveats", "draft", "v0.9", "iana", "version-split", "corrections"],
+      "representativeQueries": [
+        "Is the ARD specification a finished standard?",
+        "Are the ARD media types registered with IANA?",
+        "Why are there three different version numbers across ARD artifacts?"
+      ]
+    },
+    {
+      "identifier": "urn:ai:agenticresourcediscovery:examples:ard-wiki-mcp-server",
+      "displayName": "ARD Wiki MCP Server (illustrative example)",
+      "type": "application/mcp-server+json",
+      "url": "https://mcp.agenticresourcediscovery.example/ard-wiki/server.json",
+      "description": "ILLUSTRATIVE worked example: how a REAL agentic resource - an MCP server that serves ARD wiki search over the Model Context Protocol - would be cataloged in ARD. It uses a canonical ARD IANA media type (application/mcp-server+json) and references the MCP server descriptor by url (value-or-reference). This entry is a teaching artifact, not a live endpoint.",
+      "capabilities": ["SearchArdWiki", "GetArdWikiPage"],
+      "tags": ["example", "mcp-server", "agentic-resource"],
+      "representativeQueries": [
+        "Search the ARD wiki for the data model",
+        "How does ARD federation work?",
+        "Show me the ARD trust manifest fields"
+      ],
+      "version": "0.9.0",
+      "updatedAt": "2026-06-19T00:00:00Z"
+    }
+  ]
+}

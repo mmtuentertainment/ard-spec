@@ -1,0 +1,14 @@
+# --- Unrelated prior "AI agent frameworks" deep-research scratch ---
+# (NOT ARD work — see ARD-SPEC-HANDOFF.md. Kept on disk, but not tracked.)
+/STATE.md
+/report.md
+/citations.bib
+/gaps.json
+/.research/
+/_tmp_*
+
+# --- Tooling / OS ---
+/.claude/
+node_modules/
+Thumbs.db
+.DS_Store
