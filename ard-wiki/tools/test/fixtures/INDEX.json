@@ -19,6 +19,16 @@
       "answers": ["What is a trust manifest?"],
       "anchors": ["Trust Stuff"],
       "related": ["alpha"]
+    },
+    {
+      "id": "gamma",
+      "file": "pages/03-gamma.md",
+      "title": "Gamma Page",
+      "summary": "Gamma page exercising fenced code and duplicate headings.",
+      "keywords": ["gamma", "fence", "dup", "duplicate"],
+      "answers": ["What is a duplicate heading?"],
+      "anchors": ["Fenced Section", "Dup", "Dup"],
+      "related": ["alpha"]
     }
   ]
 }

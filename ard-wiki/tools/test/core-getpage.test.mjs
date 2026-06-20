@@ -46,5 +46,5 @@ test("getArdWikiPage with an unknown anchor returns whole page + note", () => {
 test("getArdWikiPage with an unknown id returns a structured error + validIds", () => {
   const r = getArdWikiPage("does-not-exist");
   assert.ok(r.error);
-  assert.deepEqual(r.validIds, ["alpha", "beta"]);
+  assert.deepEqual(r.validIds, ["alpha", "beta", "gamma"]);
 });

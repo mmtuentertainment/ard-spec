@@ -2,7 +2,7 @@
   "model": "fake-model",
   "dim": 3,
   "created": "2026-06-20T00:00:00Z",
-  "count": 3,
+  "count": 5,
   "chunks": [
     {
       "id": "01-alpha.md#0",
@@ -27,6 +27,22 @@
       "title": "Beta Page",
       "text": "Beta Page — Trust Stuff\nIdentity and trust manifest details.",
       "vector": [0, 1, 0]
+    },
+    {
+      "id": "03-gamma.md#1",
+      "file": "pages/03-gamma.md",
+      "anchor": "dup",
+      "title": "Gamma Page",
+      "text": "Gamma Page — Dup\nFirst dup section body.",
+      "vector": [0.2, 0.2, 0.9]
+    },
+    {
+      "id": "03-gamma.md#2",
+      "file": "pages/03-gamma.md",
+      "anchor": "dup-1",
+      "title": "Gamma Page",
+      "text": "Gamma Page — Dup\nSecond dup section body.",
+      "vector": [0, 0, 1]
     }
   ]
 }

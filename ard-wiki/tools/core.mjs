@@ -3,16 +3,14 @@
 import { readFileSync } from "node:fs";
 import { join, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
+import { slugify, parseHeadings } from "../search/anchors.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 // ---- pure helpers ----
-export function slugify(heading) {
-  return String(heading)
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
+// slugify lives in ../search/anchors.mjs (shared with build-index); re-export
+// so existing `import { slugify } from "../core.mjs"` keeps working.
+export { slugify };
 
 const STOPWORDS = new Set([
   "the", "a", "an", "and", "or", "of", "to", "in", "on", "for", "is", "are",
@@ -105,18 +103,15 @@ export function createCore(opts = {}) {
   }
 
   function sliceAnchor(md, anchorSlug) {
-    const body = md.replace(/^---[\s\S]*?---\s*/, "");
-    const lines = body.split(/\r?\n/);
-    const headings = [];
-    for (let i = 0; i < lines.length; i++) {
-      const m = lines[i].match(/^(#{1,6})\s+(.+?)\s*$/);
-      if (m) headings.push({ i, level: m[1].length, slug: slugify(m[2]) });
-    }
-    const start = headings.find((h) => h.slug === anchorSlug);
+    // parseHeadings is fence-aware (skips `#` lines inside ``` / ~~~ fences) and
+    // assigns GitHub-style disambiguated .anchor values, so duplicate slugs are
+    // each independently addressable. (Fixes #1 and #2.)
+    const { lines, headings } = parseHeadings(md);
+    const start = headings.find((h) => h.anchor === anchorSlug);
     if (!start) return null;
-    const next = headings.find((h) => h.i > start.i && h.level <= start.level);
-    const end = next ? next.i : lines.length;
-    return lines.slice(start.i, end).join("\n").trim();
+    const next = headings.find((h) => h.line > start.line && h.level <= start.level);
+    const end = next ? next.line : lines.length;
+    return lines.slice(start.line, end).join("\n").trim();
   }
 
   function semanticResults(emb, qv, k) {
@@ -128,8 +123,10 @@ export function createCore(opts = {}) {
         id: idFromFile(c.file),
         title: c.title,
         file: bareFile(c.file),
-        // chunk.anchor is raw heading text; slugify so it round-trips into
-        // GetArdWikiPage's anchor matcher. The "(intro)" sentinel → null (no heading).
+        // chunk.anchor is a disambiguated slug from build-index (e.g. "dup-1");
+        // slugify is idempotent on an already-slugged value, so this round-trips
+        // into GetArdWikiPage's anchor matcher whether raw or pre-slugged.
+        // The "(intro)" sentinel → null (no heading).
         anchor: c.anchor === "(intro)" ? null : slugify(c.anchor),
         score: Math.round(s * 100),
         snippet: c.text.replace(/\s+/g, " ").trim().slice(0, 240),

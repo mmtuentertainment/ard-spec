@@ -31,7 +31,7 @@ test("semantic path ranks by cosine and slugifies anchors", async () => {
 test("semantic path clamps k to 1..20", async () => {
   const { searchArdWiki } = createCore({ root, embed: alignEmbed });
   assert.equal((await searchArdWiki("x", { k: 0 })).results.length, 1);
-  assert.equal((await searchArdWiki("x", { k: 99 })).results.length, 3); // only 3 chunks exist
+  assert.equal((await searchArdWiki("x", { k: 99 })).results.length, 5); // only 5 chunks exist
 });
 
 test("lexical fallback fires when the embedder throws", async () => {
