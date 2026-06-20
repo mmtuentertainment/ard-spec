@@ -179,13 +179,18 @@ export function createCore(opts = {}) {
   async function searchArdWiki(query, options = {}) {
     const k = clampK(options.k ?? defaultK, defaultK);
     const text = String(query ?? "").trim();
+    // #4: capture the semantic failure instead of swallowing it, so a real bug
+    // surfaces as a `reason` on the degraded envelope + a stderr diagnostic. The
+    // shared lexical code below also serves the empty-query path (no error there),
+    // hence the null guard — only attach reason/stderr when an error occurred.
+    let semanticError = null;
     if (text !== "") {
       try {
         const emb = getEmbeddings();
         const qv = await embed(text, emb.model);
         return { engine: "semantic", degraded: false, model: emb.model, results: semanticResults(emb, qv, k) };
-      } catch {
-        // fall through to lexical fallback
+      } catch (err) {
+        semanticError = String((err && err.message) || err);
       }
     }
     const degraded = text !== "";
@@ -196,7 +201,16 @@ export function createCore(opts = {}) {
       return { engine: "lexical", degraded: true, model: null, error: `index unavailable: ${e.message}`, results: [] };
     }
     const results = text === "" ? [] : lexicalResults(index, text, k);
-    return { engine: "lexical", degraded, model: safeModel(), results };
+    if (semanticError) {
+      process.stderr.write(`[ard-wiki] semantic search degraded to lexical: ${semanticError}\n`);
+    }
+    return {
+      engine: "lexical",
+      degraded,
+      model: safeModel(),
+      ...(semanticError ? { reason: semanticError } : {}),
+      results,
+    };
   }
 
   function getArdWikiPage(id, options = {}) {

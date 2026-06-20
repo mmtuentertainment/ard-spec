@@ -59,6 +59,29 @@ test("empty query returns [] without calling the embedder", async () => {
   assert.equal(called, false);
 });
 
+test("#4 degraded lexical response carries a reason string when the embedder throws", async () => {
+  const boom = async () => {
+    throw new Error("kaboom-detail");
+  };
+  const { searchArdWiki } = createCore({ root, embed: boom });
+  const r = await searchArdWiki("federation");
+  assert.equal(r.engine, "lexical");
+  assert.equal(r.degraded, true);
+  assert.equal(typeof r.reason, "string");
+  assert.match(r.reason, /kaboom-detail/);
+});
+
+test("#4 empty query has NO reason and degraded:false (unchanged)", async () => {
+  const boom = async () => {
+    throw new Error("should-not-run");
+  };
+  const { searchArdWiki } = createCore({ root, embed: boom });
+  const r = await searchArdWiki("   ");
+  assert.equal(r.degraded, false);
+  assert.equal(r.reason, undefined);
+  assert.deepEqual(r.results, []);
+});
+
 test("structured error when both embeddings and INDEX are unreadable", async () => {
   const { searchArdWiki } = createCore({ root: join(HERE, "fixtures", "does-not-exist"), embed: downEmbed });
   const r = await searchArdWiki("federation");
